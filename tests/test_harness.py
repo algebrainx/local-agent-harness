@@ -130,6 +130,16 @@ class AgentT(unittest.TestCase):
         tool_msg = [m for m in chat.seen[1] if m["role"] == "tool"][0]
         self.assertIn("42", tool_msg["content"])
 
+    def test_dry_run_executes_nothing(self):
+        chat = scripted([
+            {"content": '{"tool": "write_file", "args": {"path": "out.txt", "content": "x"}}'},
+            {"content": '{"final": "done"}'},
+        ])
+        res = agent.run("x", toolset(self.root, allow_write=True), "u", "m", "text", chat=chat, dry_run=True)
+        self.assertEqual(res["status"], "ok")
+        self.assertFalse(os.path.exists(os.path.join(self.root, "out.txt")))
+        self.assertIn("dry-run", chat.seen[1][-1]["content"])
+
     def test_text_mode_with_broken_json_and_correction(self):
         chat = scripted([
             {"content": "I will look. {'tool': 'read_file', 'args': {'path': 'a.txt'}}"},

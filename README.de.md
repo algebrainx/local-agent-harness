@@ -30,6 +30,7 @@ Mehr erlauben, bewusst:
 
 ```bash
 python -m agentharness run "Fasse todo.md in summary.md zusammen" --model qwen2.5:7b --root ./work --allow-write
+python -m agentharness run "..." --model qwen2.5:7b --dry-run   # geplante Tool-Aufrufe zeigen, nichts ausführen
 python -m agentharness run "Starte die Tests" --model qwen2.5:7b --root ./work --allow-cmd python
 ```
 

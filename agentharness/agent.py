@@ -65,7 +65,7 @@ def run_tool(tools, name, args):
         return False, "tool error: %s" % e
 
 
-def run(task, tools, base_url, model, mode="auto", max_steps=8, max_invalid=3, log=None, chat=None, max_result=4000):
+def run(task, tools, base_url, model, mode="auto", max_steps=8, max_invalid=3, log=None, chat=None, max_result=4000, dry_run=False):
     """mode: 'native' (API tool calls), 'text' (JSON in the reply) or 'auto' (native, text actions also accepted)."""
     chat = chat or client_mod.chat
     log = log or Log()
@@ -114,9 +114,12 @@ def run(task, tools, base_url, model, mode="auto", max_steps=8, max_invalid=3, l
         else:
             messages.append({"role": "assistant", "content": msg.get("content") or ""})
         for cid, name, args in calls:
-            ok, res = run_tool(tools, name, args)
+            if dry_run:
+                ok, res = True, "[dry-run] %s(%s) was not executed" % (name, json.dumps(args, ensure_ascii=False))
+            else:
+                ok, res = run_tool(tools, name, args)
             res = res[:max_result]
-            log.add("tool", step=step, name=name, args=args, ok=ok, result=res)
+            log.add("tool", step=step, name=name, args=args, ok=ok, result=res, dry_run=dry_run)
             if msg.get("tool_calls"):
                 messages.append({"role": "tool", "tool_call_id": cid, "content": res})
             else:

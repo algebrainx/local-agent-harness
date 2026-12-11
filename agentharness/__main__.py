@@ -16,6 +16,7 @@ def main(argv=None):
     r.add_argument("--root", default=".", help="work folder; file tools cannot leave it")
     r.add_argument("--allow-write", action="store_true")
     r.add_argument("--allow-cmd", action="append", default=[], metavar="PROGRAM")
+    r.add_argument("--dry-run", action="store_true", help="show which tool calls the model would make, but run none of them")
     r.add_argument("--max-steps", type=int, default=8)
     r.add_argument("--log", default=None, help="JSONL transcript path (default: runs/<time>.jsonl)")
 
@@ -51,7 +52,7 @@ def main(argv=None):
         return 2
     logpath = a.log or os.path.join("runs", time.strftime("%Y%m%d-%H%M%S") + ".jsonl")
     try:
-        res = agent.run(a.task, toolset, a.base_url, a.model, a.mode, a.max_steps, log=agent.Log(logpath))
+        res = agent.run(a.task, toolset, a.base_url, a.model, a.mode, a.max_steps, log=agent.Log(logpath), dry_run=a.dry_run)
     except OSError as e:
         print("cannot reach the model server at %s: %s" % (a.base_url, e), file=sys.stderr)
         return 2

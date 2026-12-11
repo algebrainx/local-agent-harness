@@ -35,6 +35,7 @@ Enable more, deliberately:
 
 ```bash
 python -m agentharness run "Summarise todo.md into summary.md" --model qwen2.5:7b --root ./work --allow-write
+python -m agentharness run "..." --model qwen2.5:7b --dry-run   # show planned tool calls, execute none
 python -m agentharness run "Run the tests" --model qwen2.5:7b --root ./work --allow-cmd python
 ```
 
